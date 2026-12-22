@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyLock Pro // Admin &amp; Token Console</title>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --bg2: #f3e8ff;
+      --card: #ffffff;
+      --border: #f3c6dc;
+      --rose: #db2777;
+      --lav: #9333ea;
+      --green: #059669;
+      --red: #be123c;
+      --text: #3b1d2e;
+      --muted: #7e586b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: linear-gradient(180deg, var(--bg), var(--bg2));
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .app { width: 100%; max-width: 440px; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--rose);
+      background: rgba(219, 39, 119, 0.12);
+      border: 1px solid rgba(219, 39, 119, 0.35);
+    }
+    .btn-logout {
+      width: auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--rose);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    h1 { font-size: 22px; margin: 0 0 4px; }
+    .sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(219, 39, 119, 0.06);
+    }
+    .card h2 { font-size: 15px; margin: 0 0 12px; color: var(--rose); }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff9fc;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--rose); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-rose { background: var(--rose); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-lav { background: var(--lav); color: #fff; }
+    .btn-soft { background: #fce7f3; color: var(--rose); border: 1px solid var(--border); }
+    .token-box {
+      display: none;
+      text-align: center;
+      padding: 16px;
+      border-radius: 14px;
+      background: #fdf2f8;
+      border: 1px dashed var(--rose);
+      margin-top: 12px;
+    }
+    .token-code {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--rose);
+      user-select: all;
+    }
+    .status { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: center; }
+    .status.err { color: var(--red); font-weight: 600; }
+    .sched-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: #fff9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .sched-actions button { width: auto; padding: 5px 10px; font-size: 12px; margin-left: 4px; }
+    .lock-wrap {
+      margin-top: 42px;
+      text-align: center;
+    }
+    .lock-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--rose), var(--lav));
+      color: #fff;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(219, 39, 119, 0.25);
+    }
+    .lock-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .log-meta {
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+    .log-list {
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff9fc;
+      margin-top: 10px;
+    }
+    .log-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f8dce9;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: var(--text);
+      gap: 6px;
+    }
+    .evt-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #fce7f3;
+      color: var(--rose);
+    }
+    .evt-pill.ok { background: #d1fae5; color: var(--green); }
+    .evt-pill.fail { background: #ffe4e6; color: var(--red); }
+    .evt-pill.cmd { background: #f3e8ff; color: var(--lav); }
+    .hash-out {
+      display: none;
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #fdf2f8;
+      border: 1px dashed var(--lav);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 11px;
+      word-break: break-all;
+      color: var(--lav);
+      user-select: all;
+    }
+    .divider {
+      margin: 14px 0 10px;
+      border-top: 1px dashed var(--border);
+      padding-top: 12px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- PASSWORD LOCK SCREEN -->
+    <div id="lockScreen" class="lock-wrap">
+      <div class="card">
+        <div class="lock-icon">🔒</div>
+        <div class="badge" style="margin-bottom:8px;">STUDYLOCK PRO v5 // SECURED</div>
+        <h1>Admin Console Locked</h1>
+        <p class="sub">Enter your admin password to access tokens, remote control, and schedules.</p>
+        <form id="loginForm" autocomplete="off">
+          <label for="adminPass" style="text-align:left;">Admin Password</label>
+          <input id="adminPass" type="password" placeholder="Enter password..." required />
+          <button type="submit" class="btn-rose" id="btnUnlock">Unlock Console</button>
+        </form>
+        <div class="status" id="loginStatus">Access attempts are logged with IP &amp; device info.</div>
+        <div class="lock-meta" id="lockDeviceMeta">Detecting device &amp; IP...</div>
+      </div>
+    </div>
+
+    <!-- MAIN UNLOCKED CONSOLE -->
+    <div id="mainApp" class="hidden">
+      <div class="top-bar">
+        <div class="badge">STUDYLOCK PRO v5 // ADMIN</div>
+        <button class="btn-logout" onclick="logoutConsole()">Lock Console</button>
+      </div>
+      <h1>Admin &amp; Token Console</h1>
+      <p class="sub">Offline M-KOPA tokens (also work via SMS) + Online Lock/Unlock, Schedules &amp; Silent Updates.</p>
+
+      <!-- 1. OFFLINE / SMS M-KOPA TOKEN -->
+      <div class="card">
+        <h2>1. Offline &amp; SMS Unlock Token</h2>
+        <label for="secret">Pairing Secret Key</label>
+        <input id="secret" type="text" placeholder="Paste from Admin Control" />
+        <div class="row">
+          <div>
+            <label for="counter">Token #</label>
+            <input id="counter" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label for="duration">Unlock Time</label>
+            <select id="duration">
+              <option value="30M">30 Minutes</option>
+              <option value="1H" selected>1 Hour</option>
+              <option value="2H">2 Hours</option>
+              <option value="4H">4 Hours</option>
+              <option value="FULL">Permanent</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-rose" id="btnGen">Generate 8-Digit Token</button>
+        <div class="token-box" id="tokenBox">
+          <div id="tokenTitle" style="font-size:12px;color:#7e586b;margin-bottom:4px;"></div>
+          <div class="token-code" id="tokenCode">0000 0000</div>
+          <div style="font-size:12px;color:#9333ea;margin:6px 0 8px;">Text <strong>#UNLOCK <span id="smsHint"></span></strong> or enter on phone.</div>
+          <button class="btn-soft" id="btnCopy">Copy SMS Command</button>
+        </div>
+      </div>
+
+      <!-- 2. ONLINE REMOTE CONTROL -->
+      <div class="card">
+        <h2>2. Online Remote Control</h2>
+        <label for="remoteUrl">Firebase / JSON Control URL</label>
+        <input id="remoteUrl" type="url" placeholder="https://your-db.firebaseio.com/studylock.json" />
+        <div class="row">
+          <button class="btn-rose" onclick="sendCmd('LOCK')">Lock Now</button>
+          <button class="btn-green" onclick="sendCmd('UNLOCK')">Unlock Now</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn-soft" onclick="sendCmd('UNLOCK30')">Unlock 30m</button>
+          <button class="btn-soft" onclick="sendCmd('UNLOCK60')">Unlock 60m</button>
+        </div>
+        <div class="status" id="remoteStatus">Enter your JSON URL once to push commands online.</div>
+      </div>
+
+      <!-- 3. REMOTE SCHEDULES -->
+      <div class="card">
+        <h2>3. Study Schedules (Sync Online)</h2>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="btn-lav" id="btnToggleMaster" onclick="toggleMaster()">Schedules: ON</button>
+          <button class="btn-soft" onclick="pushState()">Push Sync Now</button>
+        </div>
+        <div id="schedList"></div>
+        <label>Add New Schedule</label>
+        <input id="sLabel" type="text" placeholder="Label (e.g. Evening Study)" />
+        <div class="row">
+          <input id="sStart" type="time" value="18:30" />
+          <input id="sEnd" type="time" value="21:00" />
+        </div>
+        <button class="btn-rose" onclick="addSchedule()">+ Add Schedule &amp; Sync</button>
+      </div>
+
+      <!-- 4. SILENT REMOTE AUTO-UPDATE -->
+      <div class="card">
+        <h2>4. Silent Remote APK Update</h2>
+        <div class="row">
+          <div>
+            <label for="updVer">Version Code</label>
+            <input id="updVer" type="number" min="6" value="6" />
+          </div>
+          <div>
+            <label for="updUrl">Direct APK URL</label>
+            <input id="updUrl" type="url" placeholder="https://.../app-debug.apk" />
+          </div>
+        </div>
+        <button class="btn-lav" onclick="pushUpdate()">Push Silent Update</button>
+        <div class="status">Must be signed with the same studylock.jks key.</div>
+      </div>
+
+      <!-- 5. ACCESS LOGS & PASSWORD HASH HELPER -->
+      <div class="card">
+        <h2>5. Access Logs (IP &amp; Device)</h2>
+        <div class="log-meta" id="currentSessionMeta">Loading session info...</div>
+        <div class="row">
+          <button class="btn-lav" onclick="refreshRemoteLogs()">Refresh Remote Logs</button>
+          <button class="btn-soft" onclick="clearLocalLogs()">Clear Local Logs</button>
+        </div>
+        <div class="status" id="logStatus">Saved locally &amp; pushed to &lt;db&gt;_logs.json when URL is set.</div>
+        <div class="log-list" id="logList"></div>
+
+        <div class="divider">
+          <label for="newPassInput">Change Admin Password (Generate New SHA-256 Hash)</label>
+          <div class="row">
+            <input id="newPassInput" type="password" placeholder="Type new password..." style="margin-bottom:0;" />
+            <button class="btn-soft" type="button" onclick="generatePasswordHash()">Generate Hash</button>
+          </div>
+          <div class="hash-out" id="hashOutput"></div>
+          <button class="btn-rose hidden" id="btnCopyHash" type="button" style="margin-top:8px;" onclick="copyGeneratedHash()">Copy Hash</button>
+          <div class="status" style="text-align:left;">Replace <code>ADMIN_PASSWORD_HASH</code> near the top of this HTML file before publishing.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default password hash (SHA-256). Replace with your own hash from Card 5 before publishing publicly.
+    const ADMIN_PASSWORD_HASH = "018b4a041dc308072730ebfbe589b66aab9789bfe4f96e957662e54d1f31f6cb";
+    const MAX_FAILS = 5;
+    const LOCKOUT_MS = 60 * 1000;
+    const MAX_LOGS = 100;
+
+    function sha256Bytes(bytes) {
+      function rrot(n, x) { return (x >>> n) | (x << (32 - n)); }
+      const K = [
+        0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+        0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+        0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+        0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+        0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+        0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+        0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+      ];
+      let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+      const msgLen = bytes.length, bitLen = msgLen * 8;
+      const paddedLen = Math.ceil((msgLen + 9) / 64) * 64;
+      const padded = new Uint8Array(paddedLen);
+      padded.set(bytes); padded[msgLen] = 0x80;
+      const view = new DataView(padded.buffer);
+      view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+      view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+      const W = new Uint32Array(64);
+      for (let i = 0; i < paddedLen; i += 64) {
+        for (let t = 0; t < 16; t++) W[t] = view.getUint32(i + t * 4, false);
+        for (let t = 16; t < 64; t++) {
+          const s0 = rrot(7, W[t-15]) ^ rrot(18, W[t-15]) ^ (W[t-15] >>> 3);
+          const s1 = rrot(17, W[t-2]) ^ rrot(19, W[t-2]) ^ (W[t-2] >>> 10);
+          W[t] = (W[t-16] + s0 + W[t-7] + s1) >>> 0;
+        }
+        let [a,b,c,d,e,f,g,h] = H;
+        for (let t = 0; t < 64; t++) {
+          const S1 = rrot(6,e)^rrot(11,e)^rrot(25,e), ch = (e&f)^(~e&g);
+          const t1 = (h+S1+ch+K[t]+W[t])>>>0, S0 = rrot(2,a)^rrot(13,a)^rrot(22,a);
+          const maj = (a&b)^(a&c)^(b&c), t2 = (S0+maj)>>>0;
+          h=g; g=f; f=e; e=(d+t1)>>>0; d=c; c=b; b=a; a=(t1+t2)>>>0;
+        }
+        H = [(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+      }
+      const out = new Uint8Array(32), ov = new DataView(out.buffer);
+      H.forEach((v, idx) => ov.setUint32(idx * 4, v, false));
+      return out;
+    }
+
+    function sha256Hex(str) {
+      const bytes = new TextEncoder().encode(str);
+      return Array.from(sha256Bytes(bytes), b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function hmacSha256(keyStr, msgStr) {
+      const enc = new TextEncoder();
+      let key = enc.encode(keyStr); if (key.length > 64) key = sha256Bytes(key);
+      const ipad = new Uint8Array(64), opad = new Uint8Array(64);
+      for (let i = 0; i < 64; i++) { const kb = i < key.length ? key[i] : 0; ipad[i] = kb ^ 0x36; opad[i] = kb ^ 0x5c; }
+      const msg = enc.encode(msgStr);
+      const inner = new Uint8Array(64 + msg.length); inner.set(ipad); inner.set(msg, 64);
+      const outer = new Uint8Array(96); outer.set(opad); outer.set(sha256Bytes(inner), 64);
+      return sha256Bytes(outer);
+    }
+
+    function computeToken(secret, counter, dur) {
+      const d = hmacSha256(secret.trim().toUpperCase(), `${counter}:${dur}`);
+      const num = (((d[0]<<24)>>>0)+(d[1]<<16)+(d[2]<<8)+d[3])>>>0;
+      return String(num % 100000000).padStart(8, "0");
+    }
+
+    // --- IP & DEVICE INFO ---
+    let currentIp = "detecting...";
+    const ipPromise = fetch("https://api.ipify.org?format=json")
+      .then(r => r.json())
+      .then(d => { currentIp = d.ip || "offline / unavailable"; updateSessionMeta(); return currentIp; })
+      .catch(() => { currentIp = "offline / unavailable"; updateSessionMeta(); return currentIp; });
+
+    function getDeviceSummary() {
+      const ua = navigator.userAgent || "";
+      let os = "Unknown OS";
+      if (/Android/i.test(ua)) os = "Android";
+      else if (/iPhone/i.test(ua)) os = "iPhone";
+      else if (/iPad/i.test(ua)) os = "iPad";
+      else if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Mac OS X/i.test(ua)) os = "macOS";
+      else if (/Linux/i.test(ua)) os = "Linux";
+
+      let browser = "Browser";
+      if (/Edg\//i.test(ua)) browser = "Edge";
+      else if (/OPR\//i.test(ua) || /Opera/i.test(ua)) browser = "Opera";
+      else if (/Chrome\//i.test(ua)) browser = "Chrome";
+      else if (/Firefox\//i.test(ua)) browser = "Firefox";
+      else if (/Safari\//i.test(ua)) browser = "Safari";
+      return `${os} • ${browser}`;
+    }
+
+    const deviceInfo = getDeviceSummary();
+    const screenInfo = `${window.screen.width}x${window.screen.height}`;
+    const tzInfo = (Intl.DateTimeFormat().resolvedOptions().timeZone) || "unknown";
+
+    function updateSessionMeta() {
+      const text = `Current: ${currentIp} • ${deviceInfo} (${screenInfo}, ${tzInfo})`;
+      const lm = document.getElementById("lockDeviceMeta");
+      const sm = document.getElementById("currentSessionMeta");
+      if (lm) lm.textContent = text;
+      if (sm) sm.textContent = text;
+    }
+
+    function getLogsUrl() {
+      const raw = (localStorage.getItem("studylock_remote_url") || "").trim();
+      if (!raw || !/\.json(\?.*)?$/i.test(raw)) return "";
+      return raw.replace(/\.json(\?.*)?$/i, "_logs.json$1");
+    }
+
+    function loadLocalLogs() {
+      try { return JSON.parse(localStorage.getItem("sl_access_logs") || "[]"); }
+      catch { return []; }
+    }
+
+    function saveLocalLogs(arr) {
+      localStorage.setItem("sl_access_logs", JSON.stringify(arr.slice(0, MAX_LOGS)));
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function renderLogs(logs) {
+      const box = document.getElementById("logList");
+      if (!box) return;
+      const list = logs || loadLocalLogs();
+      if (!list.length) {
+        box.innerHTML = `<div class="log-item" style="text-align:center;color:#7e586b;">No access logs recorded yet.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(entry => {
+        const dt = new Date(entry.timestamp);
+        const ts = isNaN(dt.getTime()) ? entry.timestamp : dt.toLocaleString();
+        const evt = String(entry.event || "EVENT");
+        let cls = "";
+        if (evt === "LOGIN_OK") cls = "ok";
+        else if (evt === "LOGIN_FAIL") cls = "fail";
+        else if (evt.startsWith("CMD_") || evt === "SYNC_SCHED" || evt === "PUSH_UPDATE") cls = "cmd";
+        return `<div class="log-item">
+          <div class="log-top">
+            <span class="evt-pill ${cls}">${escapeHtml(evt)}</span>
+            <span style="color:#7e586b;font-weight:500;">${escapeHtml(ts)}</span>
+          </div>
+          <div>IP: <strong>${escapeHtml(entry.ip || "unknown")}</strong> • ${escapeHtml(entry.device || "unknown")}</div>
+          <div style="color:#7e586b;">${escapeHtml(entry.screen || "")}${entry.timezone ? " • " + escapeHtml(entry.timezone) : ""}</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function recordLog(eventName) {
+      if (currentIp === "detecting...") await ipPromise;
+      const entry = {
+        timestamp: new Date().toISOString(),
+        event: eventName,
+        ip: currentIp,
+        device: deviceInfo,
+        screen: screenInfo,
+        timezone: tzInfo
+      };
+      const logs = loadLocalLogs();
+      logs.unshift(entry);
+      saveLocalLogs(logs);
+      renderLogs(logs);
+
+      const logsUrl = getLogsUrl();
+      if (logsUrl) {
+        try {
+          await fetch(logsUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(entry)
+          });
+        } catch {
+          // Keep local log silently if remote endpoint is unreachable
+        }
+      }
+    }
+
+    async function refreshRemoteLogs() {
+      const logStatus = document.getElementById("logStatus");
+      const logsUrl = getLogsUrl();
+      if (!logsUrl) {
+        logStatus.textContent = "Set a Firebase .json URL in Card 2 first to sync remote logs.";
+        return;
+      }
+      logStatus.textContent = "Fetching remote logs...";
+      try {
+        const res = await fetch(logsUrl);
+        if (!res.ok) {
+          logStatus.textContent = `Remote logs failed (HTTP ${res.status}).`;
+          return;
+        }
+        const data = await res.json();
+        let remoteList = [];
+        if (Array.isArray(data)) remoteList = data.filter(Boolean);
+        else if (data && typeof data === "object") remoteList = Object.values(data).filter(Boolean);
+
+        const localList = loadLocalLogs();
+        const seen = new Set();
+        const merged = [...remoteList, ...localList].filter(item => {
+          const key = `${item.timestamp}|${item.event}|${item.ip}`;
+          if (seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        }).sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp))).slice(0, MAX_LOGS);
+
+        saveLocalLogs(merged);
+        renderLogs(merged);
+        logStatus.textContent = `Loaded ${merged.length} log entries (local + remote).`;
+      } catch {
+        logStatus.textContent = "Network error fetching remote logs.";
+      }
+    }
+
+    function clearLocalLogs() {
+      localStorage.removeItem("sl_access_logs");
+      renderLogs([]);
+      document.getElementById("logStatus").textContent = "Local logs cleared.";
+    }
+
+    // --- PASSWORD GATE & BRUTE-FORCE LOCKOUT ---
+    const lockScreen = document.getElementById("lockScreen");
+    const mainApp = document.getElementById("mainApp");
+    const loginForm = document.getElementById("loginForm");
+    const adminPassEl = document.getElementById("adminPass");
+    const loginStatus = document.getElementById("loginStatus");
+    const btnUnlock = document.getElementById("btnUnlock");
+    let lockoutTimer = null;
+
+    function showConsole() {
+      lockScreen.classList.add("hidden");
+      mainApp.classList.remove("hidden");
+      renderLogs();
+      updateSessionMeta();
+    }
+
+    function showLockScreen() {
+      mainApp.classList.add("hidden");
+      lockScreen.classList.remove("hidden");
+      adminPassEl.value = "";
+      checkLockout();
+    }
+
+    function checkLockout() {
+      const lockUntil = parseInt(localStorage.getItem("sl_lock_until") || "0", 10);
+      const now = Date.now();
+      if (lockUntil > now) {
+        const secs = Math.ceil((lockUntil - now) / 1000);
+        btnUnlock.disabled = true;
+        adminPassEl.disabled = true;
+        loginStatus.className = "status err";
+        loginStatus.textContent = `Too many failed attempts. Try again in ${secs}s.`;
+        if (!lockoutTimer) {
+          lockoutTimer = setInterval(() => {
+            const left = Math.ceil((parseInt(localStorage.getItem("sl_lock_until") || "0", 10) - Date.now()) / 1000);
+            if (left <= 0) {
+              clearInterval(lockoutTimer);
+              lockoutTimer = null;
+              localStorage.removeItem("sl_lock_until");
+              localStorage.setItem("sl_fail_count", "0");
+              btnUnlock.disabled = false;
+              adminPassEl.disabled = false;
+              loginStatus.className = "status";
+              loginStatus.textContent = "Lockout expired. Enter your admin password.";
+            } else {
+              loginStatus.textContent = `Too many failed attempts. Try again in ${left}s.`;
+            }
+          }, 1000);
+        }
+        return true;
+      }
+      return false;
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (checkLockout()) return;
+      const entered = adminPassEl.value;
+      const hash = sha256Hex(entered);
+      if (hash === ADMIN_PASSWORD_HASH.toLowerCase()) {
+        localStorage.setItem("sl_fail_count", "0");
+        localStorage.removeItem("sl_lock_until");
+        sessionStorage.setItem("sl_unlocked", "1");
+        loginStatus.className = "status";
+        loginStatus.textContent = "Unlocked.";
+        showConsole();
+        await recordLog("LOGIN_OK");
+      } else {
+        const fails = parseInt(localStorage.getItem("sl_fail_count") || "0", 10) + 1;
+        localStorage.setItem("sl_fail_count", String(fails));
+        await recordLog("LOGIN_FAIL");
+        if (fails >= MAX_FAILS) {
+          localStorage.setItem("sl_lock_until", String(Date.now() + LOCKOUT_MS));
+          checkLockout();
+        } else {
+          loginStatus.className = "status err";
+          loginStatus.textContent = `Wrong password (${fails}/${MAX_FAILS} attempts before 60s lockout).`;
+        }
+        adminPassEl.value = "";
+        adminPassEl.focus();
+      }
+    });
+
+    async function logoutConsole() {
+      sessionStorage.removeItem("sl_unlocked");
+      await recordLog("LOGOUT");
+      showLockScreen();
+    }
+
+    function generatePasswordHash() {
+      const pw = document.getElementById("newPassInput").value;
+      const out = document.getElementById("hashOutput");
+      const btn = document.getElementById("btnCopyHash");
+      if (pw.length < 4) {
+        alert("Enter a password of at least 4 characters.");
+        return;
+      }
+      const h = sha256Hex(pw);
+      out.textContent = h;
+      out.style.display = "block";
+      btn.classList.remove("hidden");
+      btn.textContent = "Copy Hash";
+    }
+
+    function copyGeneratedHash() {
+      const h = document.getElementById("hashOutput").textContent.trim();
+      if (!h) return;
+      navigator.clipboard?.writeText(h);
+      document.getElementById("btnCopyHash").textContent = "Copied Hash!";
+    }
+
+    // --- EXISTING CONSOLE CONTROLS ---
+    const secretEl = document.getElementById("secret");
+    const counterEl = document.getElementById("counter");
+    const remoteUrlEl = document.getElementById("remoteUrl");
+    const remoteStatus = document.getElementById("remoteStatus");
+
+    let schedules = JSON.parse(localStorage.getItem("sl_schedules") || "[]");
+    let masterEnabled = localStorage.getItem("sl_master") !== "false";
+
+    secretEl.value = localStorage.getItem("studylock_secret") || "";
+    counterEl.value = localStorage.getItem("studylock_counter") || "1";
+    remoteUrlEl.value = localStorage.getItem("studylock_remote_url") || "";
+
+    secretEl.addEventListener("input", () => localStorage.setItem("studylock_secret", secretEl.value.trim().toUpperCase()));
+    counterEl.addEventListener("input", () => localStorage.setItem("studylock_counter", counterEl.value));
+    remoteUrlEl.addEventListener("input", () => localStorage.setItem("studylock_remote_url", remoteUrlEl.value.trim()));
+
+    document.getElementById("btnGen").addEventListener("click", () => {
+      const secret = secretEl.value.trim().toUpperCase();
+      const counter = parseInt(counterEl.value, 10) || 1;
+      const dur = document.getElementById("duration").value;
+      const label = document.getElementById("duration").selectedOptions[0].text;
+      if (secret.length < 4) return alert("Enter the Pairing Secret Key first.");
+      const raw = computeToken(secret, counter, dur);
+      document.getElementById("tokenTitle").textContent = `Token #${counter} • ${label}`;
+      document.getElementById("tokenCode").textContent = `${raw.slice(0,4)} ${raw.slice(4)}`;
+      document.getElementById("smsHint").textContent = raw;
+      document.getElementById("tokenBox").style.display = "block";
+      counterEl.value = counter + 1;
+      localStorage.setItem("studylock_counter", String(counter + 1));
+      recordLog("TOKEN_GEN");
+    });
+
+    document.getElementById("btnCopy").addEventListener("click", () => {
+      const raw = document.getElementById("smsHint").textContent;
+      navigator.clipboard?.writeText(`#UNLOCK ${raw}`);
+      document.getElementById("btnCopy").textContent = `Copied: #UNLOCK ${raw}`;
+    });
+
+    function renderSchedules() {
+      document.getElementById("btnToggleMaster").textContent = `Schedules: ${masterEnabled ? "ON" : "OFF"}`;
+      const box = document.getElementById("schedList");
+      box.innerHTML = "";
+      schedules.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "sched-item";
+        const sh = String(s.startHour).padStart(2,"0"), sm = String(s.startMinute).padStart(2,"0");
+        const eh = String(s.endHour).padStart(2,"0"), em = String(s.endMinute).padStart(2,"0");
+        div.innerHTML = `<span><strong>${escapeHtml(s.label)}</strong> (${sh}:${sm}–${eh}:${em})</span>
+          <span class="sched-actions">
+            <button class="btn-soft" onclick="toggleSched(${i})">${s.enabled ? "ON" : "OFF"}</button>
+            <button class="btn-rose" onclick="delSched(${i})">✕</button>
+          </span>`;
+        box.appendChild(div);
+      });
+      localStorage.setItem("sl_schedules", JSON.stringify(schedules));
+      localStorage.setItem("sl_master", String(masterEnabled));
+    }
+
+    function addSchedule() {
+      const label = document.getElementById("sLabel").value.trim() || "Study Time";
+      const [sh, sm] = document.getElementById("sStart").value.split(":").map(Number);
+      const [eh, em] = document.getElementById("sEnd").value.split(":").map(Number);
+      schedules.push({ id: String(Date.now()), label, startHour: sh, startMinute: sm, endHour: eh, endMinute: em, enabled: true });
+      renderSchedules();
+      pushState();
+    }
+    function toggleSched(i) { schedules[i].enabled = !schedules[i].enabled; renderSchedules(); pushState(); }
+    function delSched(i) { schedules.splice(i, 1); renderSchedules(); pushState(); }
+    function toggleMaster() { masterEnabled = !masterEnabled; renderSchedules(); pushState(); }
+
+    async function patchRemote(payload, msg, logEvent) {
+      const url = remoteUrlEl.value.trim();
+      if (!url) return (remoteStatus.textContent = "Add your Firebase/JSON URL first.");
+      remoteStatus.textContent = "Sending...";
+      try {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        remoteStatus.textContent = res.ok ? msg : `Failed (HTTP ${res.status})`;
+        if (logEvent) recordLog(res.ok ? logEvent : `${logEvent}_ERR`);
+      } catch (e) {
+        remoteStatus.textContent = "Network error checking URL.";
+        if (logEvent) recordLog(`${logEvent}_ERR`);
+      }
+    }
+
+    function sendCmd(action) {
+      patchRemote({
+        commandId: String(Date.now()),
+        action,
+        schedulesEnabled: masterEnabled,
+        schedules
+      }, `Sent ${action}! Phone executes within ~30s.`, `CMD_${action}`);
+    }
+
+    function pushState() {
+      patchRemote({
+        schedulesEnabled: masterEnabled,
+        schedules
+      }, "Schedules synced to phone!", "SYNC_SCHED");
+    }
+
+    function pushUpdate() {
+      const v = parseInt(document.getElementById("updVer").value, 10) || 6;
+      const u = document.getElementById("updUrl").value.trim();
+      if (!u.startsWith("http")) return alert("Enter a direct HTTPS link to the new app-debug.apk");
+      patchRemote({
+        commandId: String(Date.now()),
+        schedulesEnabled: masterEnabled,
+        schedules,
+        updateVersionCode: v,
+        updateUrl: u
+      }, `Update v${v} pushed! Phone downloads & installs silently.`, "PUSH_UPDATE");
+    }
+
+    // --- INIT ---
+    renderSchedules();
+    updateSessionMeta();
+    if (sessionStorage.getItem("sl_unlocked") === "1") {
+      showConsole();
+    } else {
+      showLockScreen();
+    }
+    recordLog("PAGE_OPEN");
+  </script>
+</body>
+</html>
