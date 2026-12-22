@@ -223,6 +223,29 @@
       border-top: 1px dashed var(--border);
       padding-top: 12px;
     }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .pw-wrap input {
+      margin-bottom: 0;
+      padding-right: 64px;
+    }
+    .btn-eye {
+      position: absolute;
+      right: 6px;
+      width: auto;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fce7f3;
+      color: var(--rose);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -237,7 +260,10 @@
         <p class="sub">Enter your admin password to access tokens, remote control, and schedules.</p>
         <form id="loginForm" autocomplete="off">
           <label for="adminPass" style="text-align:left;">Admin Password</label>
-          <input id="adminPass" type="password" placeholder="Enter password..." required />
+          <div class="pw-wrap">
+            <input id="adminPass" type="password" placeholder="Enter password..." required />
+            <button type="button" class="btn-eye" onclick="togglePw('adminPass', this)">Show</button>
+          </div>
           <button type="submit" class="btn-rose" id="btnUnlock">Unlock Console</button>
         </form>
         <div class="status" id="loginStatus">Access attempts are logged with IP &amp; device info.</div>
@@ -347,10 +373,11 @@
 
         <div class="divider">
           <label for="newPassInput">Change Admin Password (Generate New SHA-256 Hash)</label>
-          <div class="row">
-            <input id="newPassInput" type="password" placeholder="Type new password..." style="margin-bottom:0;" />
-            <button class="btn-soft" type="button" onclick="generatePasswordHash()">Generate Hash</button>
+          <div class="pw-wrap">
+            <input id="newPassInput" type="password" placeholder="Type new password..." />
+            <button type="button" class="btn-eye" onclick="togglePw('newPassInput', this)">Show</button>
           </div>
+          <button class="btn-soft" type="button" onclick="generatePasswordHash()">Generate Hash</button>
           <div class="hash-out" id="hashOutput"></div>
           <button class="btn-rose hidden" id="btnCopyHash" type="button" style="margin-top:8px;" onclick="copyGeneratedHash()">Copy Hash</button>
           <div class="status" style="text-align:left;">Replace <code>ADMIN_PASSWORD_HASH</code> near the top of this HTML file before publishing.</div>
@@ -674,6 +701,14 @@
       sessionStorage.removeItem("sl_unlocked");
       await recordLog("LOGOUT");
       showLockScreen();
+    }
+
+    function togglePw(inputId, btn) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const showing = el.type === "text";
+      el.type = showing ? "password" : "text";
+      btn.textContent = showing ? "Show" : "Hide";
     }
 
     function generatePasswordHash() {
