@@ -360,6 +360,34 @@
         <div class="status">Must be signed with the same studylock.jks key.</div>
       </div>
 
+      <!-- 6. DAILY APP LIMITS (MIDNIGHT RESET) -->
+      <div class="card">
+        <h2>6. Daily App Limits (Reset at Midnight)</h2>
+        <button class="btn-lav" id="btnToggleLimits" style="margin-bottom:10px;" onclick="toggleLimitsMaster()">Daily Limits: ON</button>
+        <div class="row">
+          <div>
+            <label for="limYt">YouTube (min/day)</label>
+            <input id="limYt" type="number" min="0" value="60" />
+          </div>
+          <div>
+            <label for="limTt">TikTok (min/day)</label>
+            <input id="limTt" type="number" min="0" value="60" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="limIg">Instagram (min/day)</label>
+            <input id="limIg" type="number" min="0" value="60" />
+          </div>
+          <div>
+            <label for="limFb">Facebook (min/day)</label>
+            <input id="limFb" type="number" min="0" value="60" />
+          </div>
+        </div>
+        <button class="btn-rose" onclick="pushAppLimits()">Save &amp; Sync Limits</button>
+        <div class="status" id="limitsStatus">0 = unlimited. Apps suspend at limit &amp; reset at 00:00.</div>
+      </div>
+
       <!-- 5. ACCESS LOGS & PASSWORD HASH HELPER -->
       <div class="card">
         <h2>5. Access Logs (IP &amp; Device)</h2>
@@ -850,6 +878,43 @@
         updateUrl: u
       }, `Update v${v} pushed! Phone downloads & installs silently.`, "PUSH_UPDATE");
     }
+
+    // --- DAILY APP LIMITS ---
+    let limitsEnabled = localStorage.getItem("sl_limits_enabled") !== "false";
+    const limYtEl = document.getElementById("limYt");
+    const limTtEl = document.getElementById("limTt");
+    const limIgEl = document.getElementById("limIg");
+    const limFbEl = document.getElementById("limFb");
+    limYtEl.value = localStorage.getItem("sl_lim_yt") || "60";
+    limTtEl.value = localStorage.getItem("sl_lim_tt") || "60";
+    limIgEl.value = localStorage.getItem("sl_lim_ig") || "60";
+    limFbEl.value = localStorage.getItem("sl_lim_fb") || "60";
+
+    function renderLimitsBtn() {
+      const b = document.getElementById("btnToggleLimits");
+      if (b) b.textContent = `Daily Limits: ${limitsEnabled ? "ON" : "OFF"}`;
+    }
+    function toggleLimitsMaster() {
+      limitsEnabled = !limitsEnabled;
+      localStorage.setItem("sl_limits_enabled", String(limitsEnabled));
+      renderLimitsBtn();
+      pushAppLimits();
+    }
+    function pushAppLimits() {
+      const yt = Math.max(0, parseInt(limYtEl.value, 10) || 0);
+      const tt = Math.max(0, parseInt(limTtEl.value, 10) || 0);
+      const ig = Math.max(0, parseInt(limIgEl.value, 10) || 0);
+      const fb = Math.max(0, parseInt(limFbEl.value, 10) || 0);
+      localStorage.setItem("sl_lim_yt", String(yt));
+      localStorage.setItem("sl_lim_tt", String(tt));
+      localStorage.setItem("sl_lim_ig", String(ig));
+      localStorage.setItem("sl_lim_fb", String(fb));
+      patchRemote({
+        appLimits: { enabled: limitsEnabled, youtube: yt, tiktok: tt, instagram: ig, facebook: fb }
+      }, "Daily app limits synced!", "SYNC_LIMITS");
+      document.getElementById("limitsStatus").textContent = `Synced: YT ${yt}m • TT ${tt}m • IG ${ig}m • FB ${fb}m`;
+    }
+    renderLimitsBtn();
 
     // --- INIT ---
     renderSchedules();
